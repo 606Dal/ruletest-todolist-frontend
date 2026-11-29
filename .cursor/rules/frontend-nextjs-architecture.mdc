@@ -1,0 +1,48 @@
+---
+description: ReSpark FE 개인 규칙 — App Router, Server/Client, 작업 순서 (팀 Rules 우선)
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# ReSpark Frontend — App Router
+
+## 우선순위
+
+- 팀 Rules(`common-*`)가 개인 Rules보다 우선한다.
+- 이 파일은 Next.js/React 프론트엔드 구현 원칙만 다룬다. Git·보안·네이밍·API URL은 팀 Rules를 따른다.
+- 기준 스택: Next.js 16 + React 19 (`package.json` 확인). 구버전 예제보다 현재 버전 공식 문서를 따른다.
+- 사용하지 않는 API·패턴을 강제로 도입하지 않는다.
+
+## Server / Client Components
+
+- Server Components를 기본으로 둔다. 데이터 조회와 서버 전용 로직은 서버에서 처리한다.
+- 이벤트 핸들러, 브라우저 API, 클라이언트 상태가 필요할 때만 Client Component로 분리한다.
+- `'use client'`를 page/layout 전체에 올리지 않는다. 인터랙션 경계만 클라이언트에 둔다.
+- hover 등 CSS만으로 되는 효과 때문에 Client Component로 바꾸지 않는다.
+- Secret·내부 서비스 주소는 클라이언트 번들에 넣지 않는다 (`common-env-security` 준수).
+
+## App Router
+
+- `params`, `searchParams`는 비동기로 읽는다. 가능하면 `PageProps<'/path'>`를 쓴다.
+- `loading.tsx`, `error.tsx`, `not-found.tsx`, `Suspense`는 필요할 때만 둔다.
+- 검색·정렬·필터·페이지네이션은 URL `searchParams`로 표현하는 것을 우선한다.
+
+## 참고 프로젝트 (`sp8th-new-app-main`)
+
+- `actions` / `services` / `lib` / `types` 역할 분리를 참고한다.
+- Atomic Design, Storybook, next-auth 구조를 그대로 복사하거나 임의 도입하지 않는다.
+- 현재 레포에 있는 폴더·패턴을 먼저 따른다.
+
+## 작업 순서
+
+1. 기존 구조·관련 코드 확인
+2. 팀·개인 Rules 확인
+3. 기본 React/Next 기능으로 해결 가능한지 검토
+4. Server / Client 경계 결정
+5. 상태·데이터 조회 방식 결정
+6. 필요 시 캐싱·재검증 범위 결정
+7. 기존 패턴으로 최소 범위 구현
+8. lint / 타입 검사 / 가능하면 build
+9. 변경 요약과 기술 선택 이유를 짧게 설명
+
+새 아키텍처·폴더 구조·라이브러리를 승인 없이 도입하지 않는다.

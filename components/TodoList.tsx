@@ -49,6 +49,9 @@ export default function TodoList() {
             <header className="flex flex-col gap-2">
                 <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                     Todo List
+                    <div>
+                        현재 배포 환경: {process.env.NEXT_PUBLIC_APP_ENV}
+                    </div>
                 </h1>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
                     할 일을 등록하고 완료 상태를 관리하세요.

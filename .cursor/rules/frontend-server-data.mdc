@@ -1,0 +1,39 @@
+---
+description: ReSpark FE 개인 규칙 — Server Actions, 캐싱, 재검증 (cacheComponents 기준)
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# ReSpark Frontend — 데이터·캐시
+
+## 현재 프로젝트 기준
+
+- `next.config`에서 `cacheComponents: true`(및 `partialPrefetching`)인지 먼저 확인한다.
+- 이 레포는 Cache Components가 켜져 있다. `'use cache'`, `cacheLife`, `cacheTag`를 상황에 맞게 검토한다.
+- 캐시는 **서버 데이터 수명**이다. 클라이언트 UI 상태(`useState` 등)와 혼동하지 않는다.
+
+## Server Actions · 데이터 역할
+
+- 생성·수정·삭제 등은 Server Action 사용 가능 여부를 먼저 검토한다. 모든 API를 Action으로 바꾸지 않는다.
+- 조회와 변경을 구분한다. 기존 `actions` / `services` / `lib`가 있으면 그 경계를 따른다.
+- Action에서도 인증·권한·입력 검증을 수행한다. MSA 백엔드 비즈니스 로직을 프론트에 다시 구현하지 않는다.
+- 대기·오류 UI를 사용자에게 제공한다.
+
+## 캐싱 선택
+
+- 변경이 적은 공통 데이터: 캐시 후보 (`'use cache'` + `cacheLife` / `cacheTag`).
+- 실시간성이 중요한 데이터: 캐시를 약하게 두거나 두지 않는다.
+- 사용자별·민감 데이터: 공유 캐시에 넣지 않는다. 필요 시 `"use cache: private"` 등 문서를 확인한다.
+- 캐시를 무조건 켜거나, 수정마다 광범위 무효화하지 않는다. 필요한 태그와 경로만 갱신한다.
+
+## 재검증
+
+- 약간 지연이 허용되면: `revalidateTag(tag, 'max')` (stale-while-revalidate).
+- Server Action에서 사용자가 방금 쓴 데이터를 바로 다시 읽어야 하면: `updateTag` 검토 (read-your-own-writes, stale 제공 없음).
+- 경로 단위가 맞으면 `revalidatePath`를 검토한다.
+- `revalidateTag(tag)` 단일 인자 형태는 deprecated이므로 쓰지 않는다.
+
+## fetch
+
+- Cache Components 환경에서는 데이터 fetch가 기본적으로 dynamic에 가깝다. 캐시할 범위를 명시적으로 고른다.
+- `fetch` 옵션·태그·수명은 공식 문서와 현재 `next.config`에 맞게 맞춘다.

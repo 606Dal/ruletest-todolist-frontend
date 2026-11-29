@@ -1,0 +1,43 @@
+---
+description: ReSpark FE 개인 규칙 — React/Next 기본 상태 관리, 외부 상태 라이브러리 정책
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# ReSpark Frontend — 상태 관리
+
+## 기본 원칙
+
+- React와 Next.js 기본 기능을 우선한다. Zustand, Redux 등 외부 상태 라이브러리는 기본 사용하지 않는다.
+- 단순 UI 상태에 전역 상태 구조를 만들지 않는다.
+- `useEffect`로 데이터 조회·상태 동기화를 반복하지 않는다. 서버 조회는 Server Component / Server Action / 캐시를 우선한다.
+- `useMemo` / `useCallback` 등 성능 API는 실제 병목이 확인된 뒤에만 쓴다.
+
+## 상태 선택
+
+| 목적 | 우선 수단 |
+|------|-----------|
+| 컴포넌트 내부 UI | `useState` |
+| 복잡한 상태 전이 | `useReducer` |
+| 트리 내 공유 | Context API (남용 금지) |
+| 부모→자식 단순 전달 | Props |
+| 검색·정렬·필터·페이지 | `searchParams` (URL) |
+
+## 비동기·폼·낙관적 UI
+
+- `useTransition`: 비긴급 업데이트와 pending 표시. `useState` 대체제가 아니다.
+- `useOptimistic`: 서버 반영 전 UI 미리보기(좋아요·찜 등). 영구 저장을 대체하지 않는다. 실패 시 안내와 상태 복구를 둔다.
+- `useActionState`: 폼 제출 결과·오류 상태.
+- `useFormStatus`: 제출 중 UI (자식 Client Component에서 사용).
+- `Suspense`: 비동기·스트리밍 경계. 필요한 구간에만 둔다.
+
+## 외부 상태 라이브러리
+
+도입 전에 사용자 승인을 받는다. 승인 요청에 다음을 적는다.
+
+1. 도입이 필요한 이유
+2. 기본 기능으로 해결할 수 없는 지점
+3. 기본 기능만 쓸 때의 장단점
+4. 추가 의존성이 번들·유지보수에 미치는 영향
+
+승인 없이 상태 관리 라이브러리를 설치하지 않는다.
